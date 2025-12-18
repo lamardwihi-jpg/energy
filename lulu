@@ -1,0 +1,172 @@
+<!DOCTYPE html>  
+<html lang="en">  
+<head>  
+  <meta charset="utf-8" />  
+  <title>Pastel Energy Room</title>  
+  <meta name="viewport" content="width=device-width, initial-scale=1" />  
+  <style>  
+    :root {  
+      --bg: #f8f3f9;  
+      --panel: #ffffffcc;  
+      --accent: #f6a5c9;  
+      --green: #64d2a6;  
+      --red: #f26b6b;  
+      --blue: #87c6f9;  
+      --room: #f8f3f8;  
+      --shadow: rgba(0,0,0,.12);  
+      --text: #2b2b2b;  
+    }  
+    html, body {  
+      height: 100%;  
+      margin: 0;  
+      background: linear-gradient(#fbeff6 0%, #f3f0f7 60%, #fbeff6 100%);  
+      color: var(--text);  
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto;  
+      user-select: none;  
+    }  
+    #game {  
+      width: min(1020px, 92vw);  
+      height: auto;  
+      aspect-ratio: 16 / 9;  
+      margin: 2vh auto;  
+      display: block;  
+      position: relative;  
+      background: linear-gradient(#f9f5fb 0%, #f7f1f9 60%, #f7f1fb 100%);  
+      border-radius: 20px;  
+      overflow: hidden;  
+      box-shadow: 0 20px 40px rgba(0,0,0,.15);  
+      border: 1px solid #e9e2ea;  
+    }  
+    #hud {  
+      display: flex;  
+      justify-content: space-between;  
+      align-items: center;  
+      padding: 10px 14px;  
+      gap: 12px;  
+      background: rgba(255,255,255,.6);  
+      backdrop-filter: blur(2px);  
+    }  
+    #energyLabel { font-weight: bold; font-family: monospace; font-size: 16px; display: inline-flex; align-items: center; gap: 8px; }  
+    #meter {  
+      width: 320px;  
+      height: 22px;  
+      background: #ddd;  
+      border-radius: 11px;  
+      overflow: hidden;  
+      box-shadow: inset 0 2px 4px rgba(0,0,0,.15);  
+      border: 2px solid rgba(0,0,0,.08);  
+      display: inline-block;  
+    }  
+    #meterFill {  
+      height: 100%;  
+      width: 0%;  
+      background: linear-gradient(90deg, #7bd389, #4aa86d);  
+      transition: width 0.2s ease;  
+    }  
+    #gameArea {  
+      position: relative;  
+      width: 100%;  
+      height: calc(100% - 54px);  
+      display: block;  
+      background: linear-gradient(#fff 0%, #f9f6fb 60%, #e9f6ff 100%);  
+    }  
+
+    /* Room items (simplified) */  
+    .appliance {  
+      position: absolute;  
+      width: 120px;  
+      height: 120px;  
+      border-radius: 14px;  
+      cursor: pointer;  
+      display: flex;  
+      align-items: center;  
+      justify-content: center;  
+      color: #fff;  
+      font-weight: bold;  
+      text-shadow: 0 2px 3px rgba(0,0,0,.25);  
+      user-select: none;  
+      transition: transform .15s ease;  
+      box-shadow: 0 6px 14px rgba(0,0,0,.15);  
+    }  
+    .appliance.off { transform: scale(0.96); filter: grayscale(60%) brightness(.65); }  
+    .appliance:hover { transform: translateY(-2px); }  
+
+    /* pastel palettes per appliance */  
+    #light { background: #fbd1e4; color: #2b1c2a; border: 3px solid #ffd9e9; }  
+    #tv    { background: #c9e0ff; border: 3px solid #a9d3ff; }  
+    #fan   { background: #d2f0d6; border: 3px solid #a5e6a9; color: #174a16; }  
+    #ac    { background: #dbe2ff; border: 3px solid #a9b8ff; color: #0d2544; }  
+
+    /* ON visuals */  
+    .on .glow {  
+      box-shadow: 0 0 20px 8px rgba(255,255,255,.65);  
+      animation: glowPulse 1.6s infinite;  
+    }  
+    @keyframes glowPulse {  
+      0% { filter: brightness(1); }  
+      50% { filter: brightness(1.15); }  
+      100% { filter: brightness(1); }  
+    }  
+
+    /* Subtle fan rotation when ON */  
+    #fan.on .blade { animation: spin 0.6s linear infinite; transform-origin: center; }  
+    @keyframes spin {  
+      from { transform: rotate(0deg); }  
+      to { transform: rotate(360deg); }  
+    }  
+
+    /* Message/help text */  
+    #message {  
+      position: absolute;  
+      left: 50%;  
+      top: 8px;  
+      transform: translateX(-50%);  
+      background: rgba(0,0,0,.15);  
+      color: #fff;  
+      padding: 6px 12px;  
+      border-radius: 999px;  
+      font-size: 13px;  
+      pointer-events: none;  
+      text-shadow: 0 1px 2px rgba(0,0,0,.4);  
+    }  
+
+    /* Overlay for win/lose */  
+    .overlay {  
+      position: absolute;  
+      inset: 0;  
+      display: flex;  
+      align-items: center;  
+      justify-content: center;  
+      background: rgba(0,0,0,.45);  
+      font-size: 48px;  
+      font-weight: bold;  
+      color: #fff;  
+      text-shadow: 0 4px 12px rgba(0,0,0,.6);  
+      animation: pop 0.25s ease-out;  
+      user-select: none;  
+    }  
+    @keyframes pop {  
+      from { transform: scale(.8); opacity: 0; }  
+      to { transform: scale(1); opacity: 1; }  
+    }  
+
+    @media (max-width: 720px) {  
+      #meter { width: 100%; }  
+      .appliance { width: 94px; height: 94px; }  
+    }  
+  </style>  
+</head>  
+<body>  
+  <div id="game" aria-label="Pastel Energy Room Game" role="application">  
+    <div id="hud">  
+      <div id="energyLabel">Energy: <span id="energyValue">50</span>%</div>  
+      <div id="meter" aria-label="Energy Meter" title="Energy">  
+        <div id="meterFill"></div>  
+      </div>  
+    </div>  
+
+    <div id="gameArea" aria-label="Room Area">  
+      <div id="message">Click an appliance to turn it off and conserve energy!</div>  
+
+      <!-- Light -->  
+      <div id="light" class="appliance on" data-name="Light" style
